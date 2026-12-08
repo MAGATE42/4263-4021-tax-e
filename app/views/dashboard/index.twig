@@ -1,0 +1,11 @@
+{% extends "layout.twig" %}
+{% block title %}Tableau de bord — Tax-e{% endblock %}
+{% block body %}
+<h1>Tableau de bord</h1>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem">
+  <div class="card"><p class="muted">Réservations</p><h2>{{ nbReservations }}</h2></div>
+  <div class="card"><p class="muted">Chiffre d'affaires</p><h2>{{ ca }} Ar</h2></div>
+  <div class="card"><p class="muted">Clients</p><h2>{{ nbClients }}</h2></div>
+</div>
+<p class="muted">Graphique à ajouter (Chart.js) — niveau 2.</p>
+{% endblock %}

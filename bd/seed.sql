@@ -9,6 +9,6 @@ INSERT INTO ligne (depart, arrivee, prix, duree_min) VALUES
 ('Antananarivo', 'Toamasina',    45000, 300),
 ('Antananarivo', 'Fianarantsoa', 35000, 420);
 
-INSERT INTO reservation (client_id, ligne_id, places, statut) VALUES
-(1, 1, 2, 'confirmee'),
-(2, 2, 1, 'en_attente');
+INSERT INTO reservation (client_id, ligne_id, created_by, places, statut) VALUES
+(1, 1, 1, 2, 'confirmee'),
+(2, 2, 1, 1, 'en_attente');

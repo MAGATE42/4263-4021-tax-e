@@ -4,7 +4,7 @@
  * Services + Dice DI wiring.
  *
  * Bootstrap (web) provides:
- *   @var \flight\Engine<object> $app
+ *   @var \flight\Engine $app
  *   @var \App\Utils\Config      $config
  *   @var string                 $projectRoot
  *   @var string                 $ds
@@ -83,15 +83,6 @@ $twig->addGlobal('app_env', $config->env());
 // Always trailing slash so {{ base_url }}posts joins correctly under subpaths
 $twig->addGlobal('base_url', $config->baseUrl());
 
-// Map Flight render → Twig (single documented view path)
-$app->map('render', function (string $template, array $data = []) use ($app, $twig) {
-    // Allow "welcome" or "welcome.twig"
-    if (substr($template, -5) !== '.twig') {
-        $template .= '.twig';
-    }
-    $app->response()->write($twig->render($template, $data));
-});
-
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
 // ---------------------------------------------------------------------------
@@ -108,6 +99,21 @@ if (PHP_SAPI === 'cli') {
     $sessionOptions['start_session'] = false;
 }
 $session = new Session($sessionOptions);
+
+// Map Flight render → Twig and provide the current user for role-based navigation.
+$app->map('render', function (string $template, array $data = []) use ($app, $twig, $session) {
+    if (substr($template, -5) !== '.twig') {
+        $template .= '.twig';
+    }
+    $userId = $session->get('user_id');
+    $data['session_user'] = $userId === null ? null : [
+        'id' => (int) $userId,
+        'email' => (string) $session->get('email', ''),
+        'role' => (string) $session->get('role', ''),
+    ];
+    $data['csrf_token'] = (string) $session->get('csrf_token', '');
+    $app->response()->write($twig->render($template, $data));
+});
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)

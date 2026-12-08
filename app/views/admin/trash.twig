@@ -1,0 +1,35 @@
+{% extends "layout.twig" %}
+{% block title %}Corbeille — Tax-e{% endblock %}
+{% block body %}
+<h1>Corbeille des utilisateurs</h1>
+<p><a href="{{ base_url }}admin/utilisateurs">Retour aux utilisateurs</a></p>
+{% if flash %}<div class="alert alert-success">{{ flash }}</div>{% endif %}
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+{% if users is empty %}
+  <p class="muted">La corbeille est vide.</p>
+{% else %}
+  <table>
+    <thead><tr><th>E-mail</th><th>Rôle</th><th>Mis à la corbeille</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for user in users %}
+        <tr>
+          <td>{{ user.email }}</td>
+          <td>{{ user.role }}</td>
+          <td>{{ user.deleted_at }}</td>
+          <td>
+            <form method="post" action="{{ base_url }}admin/corbeille/{{ user.id }}/restore" style="display:inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit">Restaurer</button>
+            </form>
+            <form method="post" action="{{ base_url }}admin/corbeille/{{ user.id }}/delete" style="display:inline"
+                  data-confirm="Supprimer définitivement cet utilisateur ?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="danger">Supprimer définitivement</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

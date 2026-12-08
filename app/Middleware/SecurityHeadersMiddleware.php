@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Middleware;
 
 use flight\Engine;
+use flight\Session;
 use Tracy\Debugger;
 
 /**
@@ -15,9 +16,13 @@ class SecurityHeadersMiddleware
     /** @var Engine */
     private $app;
 
-    public function __construct(Engine $app)
+    /** @var Session */
+    private $session;
+
+    public function __construct(Engine $app, Session $session)
     {
         $this->app = $app;
+        $this->session = $session;
     }
 
     /**
@@ -25,6 +30,20 @@ class SecurityHeadersMiddleware
      */
     public function before(array $params): void
     {
+        $token = $this->session->get('csrf_token');
+        if (!is_string($token) || $token === '') {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set('csrf_token', $token);
+        }
+
+        $request = $this->app->request();
+        if ($request->method === 'POST') {
+            $submittedToken = $request->data['csrf_token'] ?? '';
+            if (!is_string($submittedToken) || !hash_equals($token, $submittedToken)) {
+                $this->app->halt(403, 'Jeton de sécurité invalide.');
+            }
+        }
+
         $nonce = (string) $this->app->get('csp_nonce');
 
         // Tracy debug bar injects inline CSS in development

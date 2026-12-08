@@ -11,6 +11,7 @@ CREATE TABLE user (
     password_hash TEXT NOT NULL,
     role          TEXT NOT NULL DEFAULT 'utilisateur'
                   CHECK (role IN ('utilisateur','gestionnaire','administrateur')),
+    deleted_at    TEXT,
     created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -35,6 +36,7 @@ CREATE TABLE reservation (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     client_id  INTEGER NOT NULL REFERENCES client(id),
     ligne_id   INTEGER NOT NULL REFERENCES ligne(id),
+    created_by INTEGER REFERENCES user(id) ON DELETE SET NULL,
     places     INTEGER NOT NULL DEFAULT 1 CHECK (places >= 1),
     statut     TEXT NOT NULL DEFAULT 'en_attente'
                CHECK (statut IN ('en_attente','confirmee','annulee')),

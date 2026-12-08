@@ -1,0 +1,34 @@
+{% extends "layout.twig" %}
+{% block title %}Lignes — Tax-e{% endblock %}
+{% block body %}
+<h1>Lignes</h1>
+{% if flash %}<div class="alert alert-success">{{ flash }}</div>{% endif %}
+{% if role in ['gestionnaire','administrateur'] %}
+  <a href="{{ base_url }}lignes/new" class="btn">+ Ajouter une ligne</a>
+{% endif %}
+{% if lignes is empty %}
+  <div class="card"><p class="muted">Aucune ligne.</p></div>
+{% else %}
+<table>
+  <thead><tr><th>Départ</th><th>Arrivée</th><th>Prix</th><th>Durée</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for l in lignes %}
+    <tr>
+      <td>{{ l.depart }}</td><td>{{ l.arrivee }}</td>
+      <td>{{ l.prix }} Ar</td><td>{{ l.duree_min ?: '—' }} min</td>
+      <td>
+        {% if role in ['gestionnaire','administrateur'] %}
+        <a href="{{ base_url }}lignes/{{ l.id }}/edit">Modifier</a>
+        <form method="post" action="{{ base_url }}lignes/{{ l.id }}/delete" style="display:inline"
+              data-confirm="Supprimer cette ligne ?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="danger">Supprimer</button>
+        </form>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "layout.twig" %}
+{% block title %}Réservations — Tax-e{% endblock %}
+{% block body %}
+<h1>Réservations</h1>
+{% if flash %}<div class="alert alert-success">{{ flash }}</div>{% endif %}
+<form method="get" action="{{ base_url }}reservations" style="margin-bottom:1rem">
+  <select name="statut">
+    <option value="">Tous</option>
+    <option value="en_attente" {{ statut == 'en_attente' ? 'selected' }}>En attente</option>
+    <option value="confirmee" {{ statut == 'confirmee' ? 'selected' }}>Confirmée</option>
+    <option value="annulee" {{ statut == 'annulee' ? 'selected' }}>Annulée</option>
+  </select>
+  <button type="submit">Filtrer</button>
+  <a href="{{ base_url }}reservations/new" class="btn">+ Nouvelle réservation</a>
+</form>
+{% if reservations is empty %}
+  <div class="card"><p class="muted">Aucune réservation.</p></div>
+{% else %}
+<table>
+  <thead><tr><th>#</th><th>Client</th><th>Ligne</th><th>Places</th><th>Statut</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for r in reservations %}
+    <tr>
+      <td><a href="{{ base_url }}reservations/{{ r.id }}">#{{ r.id }}</a></td>
+      <td>{{ r.client_nom }}</td>
+      <td>{{ r.depart }} → {{ r.arrivee }}</td>
+      <td>{{ r.places }}</td>
+      <td>{{ r.statut }}</td>
+      <td>
+        {% if role in ['gestionnaire', 'administrateur'] or r.created_by == currentUserId %}
+          <a href="{{ base_url }}reservations/{{ r.id }}/edit">Modifier</a>
+        {% endif %}
+        {% if role in ['gestionnaire', 'administrateur'] and r.statut != 'annulee' %}
+          <form method="post" action="{{ base_url }}reservations/{{ r.id }}/delete" style="display:inline"
+                data-confirm="Annuler cette réservation ?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="danger">Annuler</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

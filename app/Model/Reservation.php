@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Model;
+
+use flight\database\SimplePdo;
+
+class Reservation
+{
+    public function __construct(private SimplePdo $db) {}
+
+    /** @return array<int,\flight\util\Collection|array<string,mixed>> */
+    public function all(string $statut = ''): array
+    {
+        $sql = 'SELECT r.*, c.nom AS client_nom, l.depart, l.arrivee, l.prix
+                FROM reservation r
+                JOIN client c ON c.id = r.client_id
+                JOIN ligne l ON l.id = r.ligne_id';
+        $params = [];
+        if ($statut !== '') { $sql .= ' WHERE r.statut = ?'; $params[] = $statut; }
+        $sql .= ' ORDER BY r.created_at DESC';
+        return $this->db->fetchAll($sql, $params);
+    }
+
+    /** @return array<string,mixed>|null */
+    public function find(int $id): ?array
+    {
+        $row = $this->db->fetchRow(
+            'SELECT r.*, c.nom AS client_nom, c.telephone, l.depart, l.arrivee, l.prix
+             FROM reservation r
+             JOIN client c ON c.id = r.client_id
+             JOIN ligne l ON l.id = r.ligne_id
+             WHERE r.id = ?', [$id]
+        );
+        return $row === null ? null : $row->getData();
+    }
+
+    /** @param array{client_id:string,ligne_id:string,places:string,statut:string} $d */
+    public function create(array $d, int $createdBy): int
+    {
+        $this->db->runQuery(
+            'INSERT INTO reservation (client_id, ligne_id, created_by, places, statut) VALUES (?, ?, ?, ?, ?)',
+            [(int) $d['client_id'], (int) $d['ligne_id'], $createdBy, (int) $d['places'], $d['statut']]
+        );
+        return (int) $this->db->lastInsertId();
+    }
+
+    /** @param array{client_id:string,ligne_id:string,places:string,statut:string} $d */
+    public function update(int $id, array $d): void
+    {
+        $this->db->runQuery(
+            'UPDATE reservation SET client_id = ?, ligne_id = ?, places = ?, statut = ? WHERE id = ?',
+            [(int) $d['client_id'], (int) $d['ligne_id'], (int) $d['places'], $d['statut'], $id]
+        );
+    }
+
+    public function cancel(int $id): void
+    {
+        $this->db->runQuery("UPDATE reservation SET statut = 'annulee' WHERE id = ?", [$id]);
+    }
+
+    public function total(): int
+    {
+        return (int) $this->db->fetchField('SELECT COUNT(*) FROM reservation');
+    }
+
+    public function chiffreAffaires(): float
+    {
+        return (float) $this->db->fetchField(
+            "SELECT COALESCE(SUM(r.places * l.prix), 0)
+             FROM reservation r JOIN ligne l ON l.id = r.ligne_id
+             WHERE r.statut != 'annulee'"
+        );
+    }
+}

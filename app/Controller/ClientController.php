@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Model\Client;
+use App\Model\User;
 use flight\Engine;
 use flight\Session;
 
@@ -11,20 +12,30 @@ class ClientController
     public function __construct(
         private Engine $app,
         private Client $clients,
+        private User $users,
         private Session $session
     ) {}
 
-    // private function requireLogin(): void
-    // {
-    //     if ($this->session->get('user_id') === null) {
-    //         $this->app->redirect('/login');
-    //         exit;
-    //     }
-    // }
+    private function requireLogin(): void
+    {
+        $userId = $this->session->get('user_id');
+        if ($userId === null) {
+            $this->app->redirect('/login');
+            exit;
+        }
+        $user = $this->users->find((int) $userId);
+        if ($user === null) {
+            $this->session->clear();
+            $this->app->redirect('/login');
+            exit;
+        }
+        $this->session->set('role', $user['role']);
+        $this->session->set('email', $user['email']);
+    }
 
     public function index(): void
     {
-        // $this->requireLogin();
+        $this->requireLogin();
 
         $page = max(1, (int) ($this->app->request()->query['page'] ?? 1));
         $search = trim((string) ($this->app->request()->query['q'] ?? ''));
@@ -41,14 +52,15 @@ class ClientController
             'search' => $search,
             'flash' => $this->session->get('flash'),
         ]);
-        $this->session->clear('flash');
+        $this->session->delete('flash');
     }
 
     public function show(int $id): void
     {
-        // $this->requireLogin();
+        $this->requireLogin();
         $client = $this->clients->find($id);
         if ($client === null) {
+            $this->app->response()->status(404);
             $this->app->render('errors/404', ['message' => 'Client introuvable']);
             return;
         }
@@ -57,13 +69,13 @@ class ClientController
 
     public function create(): void
     {
-        // $this->requireLogin();
+        $this->requireLogin();
         $this->app->render('clients/form', ['client' => null, 'errors' => []]);
     }
 
     public function store(): void
     {
-        // $this->requireLogin();
+        $this->requireLogin();
         $data = [
             'nom' => trim((string) ($this->app->request()->data['nom'] ?? '')),
             'telephone' => trim((string) ($this->app->request()->data['telephone'] ?? '')),
@@ -81,9 +93,10 @@ class ClientController
 
     public function edit(int $id): void
     {
-        // $this->requireLogin();
+        $this->requireLogin();
         $client = $this->clients->find($id);
         if ($client === null) {
+            $this->app->response()->status(404);
             $this->app->render('errors/404', ['message' => 'Client introuvable']);
             return;
         }
@@ -92,7 +105,12 @@ class ClientController
 
     public function update(int $id): void
     {
-        // $this->requireLogin();
+        $this->requireLogin();
+        if ($this->clients->find($id) === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404', ['message' => 'Client introuvable']);
+            return;
+        }
         $data = [
             'nom' => trim((string) ($this->app->request()->data['nom'] ?? '')),
             'telephone' => trim((string) ($this->app->request()->data['telephone'] ?? '')),
@@ -111,10 +129,15 @@ class ClientController
 
     public function delete(int $id): void
     {
-        // $this->requireLogin();
+        $this->requireLogin();
         if ($this->clients->hasReservations($id)) {
             $this->session->set('flash', 'Impossible : ce client a des réservations.');
             $this->app->redirect('/clients');
+            return;
+        }
+        if ($this->clients->find($id) === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404', ['message' => 'Client introuvable']);
             return;
         }
         $this->clients->delete($id);
@@ -122,6 +145,9 @@ class ClientController
         $this->app->redirect('/clients');
     }
 
+    /** @param array<string,string> $data
+     *  @return array<string,string>
+     */
     private function validate(array $data): array
     {
         $errors = [];

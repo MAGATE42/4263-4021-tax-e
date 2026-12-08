@@ -1,0 +1,7 @@
+{% extends "layout.twig" %}
+{% block title %}404 — Introuvable{% endblock %}
+{% block body %}
+<h1>404 — Introuvable</h1>
+<div class="card"><p>{{ message ?? "La page ou l'élément demandé n'existe pas." }}</p></div>
+<a href="{{ base_url }}dashboard" class="btn">Retour au tableau de bord</a>
+{% endblock %}

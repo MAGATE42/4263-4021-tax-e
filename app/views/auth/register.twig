@@ -1,0 +1,16 @@
+{% extends "layout.twig" %}
+{% block title %}Inscription — Tax-e{% endblock %}
+{% block body %}
+<h1>Inscription</h1>
+<form method="post" action="{{ base_url }}register">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <p><label>E-mail<br><input type="email" name="email" value="{{ data.email ?? '' }}" required></label>
+    {% if errors.email %}<span class="error">{{ errors.email }}</span>{% endif %}</p>
+  <p><label>Mot de passe<br><input type="password" name="password" required></label>
+    {% if errors.password %}<span class="error">{{ errors.password }}</span>{% endif %}</p>
+  <p><label>Confirmer<br><input type="password" name="password_confirm" required></label>
+    {% if errors.password_confirm %}<span class="error">{{ errors.password_confirm }}</span>{% endif %}</p>
+  <button type="submit">Créer mon compte</button>
+</form>
+<p class="muted">Déjà inscrit ? <a href="{{ base_url }}login">Se connecter</a></p>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "layout.twig" %}
+{% block title %}{{ client.id is defined ? 'Modifier' : 'Ajouter' }} un client — Tax-e{% endblock %}
+{% block body %}
+<h1>{{ client.id is defined ? 'Modifier un client' : 'Ajouter un client' }}</h1>
+<form method="post" action="{{ client.id is defined ? base_url ~ 'clients/' ~ client.id : base_url ~ 'clients' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <p><label>Nom<br><input type="text" name="nom" value="{{ client.nom ?? '' }}" required></label>
+    {% if errors.nom %}<span class="error">{{ errors.nom }}</span>{% endif %}</p>
+  <p><label>Téléphone<br><input type="text" name="telephone" value="{{ client.telephone ?? '' }}" required></label>
+    {% if errors.telephone %}<span class="error">{{ errors.telephone }}</span>{% endif %}</p>
+  <p><label>E-mail<br><input type="email" name="email" value="{{ client.email ?? '' }}"></label>
+    {% if errors.email %}<span class="error">{{ errors.email }}</span>{% endif %}</p>
+  <button type="submit">Enregistrer</button>
+  <a href="{{ base_url }}clients" class="btn">Annuler</a>
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "layout.twig" %}
+{% block title %}{{ client.nom }} — Tax-e{% endblock %}
+{% block body %}
+<h1>{{ client.nom }}</h1>
+<div class="card">
+  <p><strong>Téléphone :</strong> {{ client.telephone }}</p>
+  <p><strong>E-mail :</strong> {{ client.email ?: '—' }}</p>
+  <p class="muted">Créé le {{ client.created_at }}</p>
+</div>
+<a href="{{ base_url }}clients/{{ client.id }}/edit" class="btn">Modifier</a>
+<a href="{{ base_url }}clients" class="btn">Retour à la liste</a>
+{% endblock %}

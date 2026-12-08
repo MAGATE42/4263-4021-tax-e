@@ -1,0 +1,37 @@
+{% extends "layout.twig" %}
+{% block title %}Utilisateurs — Tax-e{% endblock %}
+{% block body %}
+<h1>Gestion des utilisateurs</h1>
+<p><a href="{{ base_url }}admin/corbeille">Ouvrir la corbeille</a></p>
+{% if flash %}<div class="alert alert-success">{{ flash }}</div>{% endif %}
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<table>
+  <thead><tr><th>E-mail</th><th>Rôle</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.email }}</td>
+      <td>{{ u.role }}</td>
+      <td>
+        <form method="post" action="{{ base_url }}admin/utilisateurs/{{ u.id }}/role" style="display:inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <select name="role" {{ u.id == currentId ? 'disabled' }}>
+            {% for r in ['utilisateur','gestionnaire','administrateur'] %}
+              <option value="{{ r }}" {{ u.role == r ? 'selected' }}>{{ r }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" {{ u.id == currentId ? 'disabled' }}>Changer</button>
+        </form>
+        {% if u.id != currentId %}
+          <form method="post" action="{{ base_url }}admin/utilisateurs/{{ u.id }}/delete" style="display:inline"
+                data-confirm="Déplacer cet utilisateur dans la corbeille ?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="danger">Mettre à la corbeille</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

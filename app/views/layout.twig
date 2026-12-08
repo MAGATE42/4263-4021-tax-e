@@ -78,22 +78,35 @@
         code { background: #0b1018; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
     </style>
     {% block head %}{% endblock %}
+    <script src="{{ base_url }}js/confirm.js" nonce="{{ csp_nonce }}" defer></script>
 </head>
 <body>
     <header>
-        <div class="brand">Tax-e</div>
+        <a class="brand" href="{{ base_url }}">Tax-e</a>
         <nav>
-            <a href="{{ base_url }}dashboard">Tableau de bord</a>
-            <a href="{{ base_url }}clients">Clients</a>
-            <a href="{{ base_url }}lignes">Lignes</a>
-            <a href="{{ base_url }}reservations">Réservations</a>
+            {% if session_user %}
+                <a href="{{ base_url }}dashboard">Tableau de bord</a>
+                <a href="{{ base_url }}clients">Clients</a>
+                <a href="{{ base_url }}lignes">Lignes</a>
+                <a href="{{ base_url }}reservations">Réservations</a>
+                <a href="{{ base_url }}profil">Profil</a>
+                {% if session_user.role == 'administrateur' %}
+                    <a href="{{ base_url }}admin/utilisateurs">Utilisateurs</a>
+                    <a href="{{ base_url }}admin/corbeille">Corbeille</a>
+                {% endif %}
+            {% else %}
+                <a href="{{ base_url }}">Accueil</a>
+                <a href="{{ base_url }}login">Connexion</a>
+                <a href="{{ base_url }}register">Inscription</a>
+            {% endif %}
         </nav>
         <div class="user">
-            {% if session_user is defined and session_user %}
+            {% if session_user %}
                 {{ session_user.email }} ({{ session_user.role }})
-                — <a href="{{ base_url }}logout">Déconnexion</a>
-            {% else %}
-                <a href="{{ base_url }}login">Connexion</a>
+                <form method="post" action="{{ base_url }}logout" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit">Déconnexion</button>
+                </form>
             {% endif %}
         </div>
     </header>

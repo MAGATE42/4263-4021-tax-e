@@ -33,7 +33,8 @@
         <td>
           <a href="{{ base_url }}clients/{{ client.id }}/edit">Modifier</a>
           <form method="post" action="{{ base_url }}clients/{{ client.id }}/delete"
-                style="display:inline" onsubmit="return confirm('Supprimer ce client ?');">
+                style="display:inline" data-confirm="Supprimer ce client ?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button type="submit" class="danger">Supprimer</button>
           </form>
         </td>

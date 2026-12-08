@@ -1,0 +1,22 @@
+{% extends "layout.twig" %}
+{% block title %}Réservation #{{ reservation.id }} — Tax-e{% endblock %}
+{% block body %}
+<h1>Réservation #{{ reservation.id }}</h1>
+<div class="card">
+  <p><strong>Client :</strong> {{ reservation.client_nom }} ({{ reservation.telephone }})</p>
+  <p><strong>Ligne :</strong> {{ reservation.depart }} → {{ reservation.arrivee }}</p>
+  <p><strong>Places :</strong> {{ reservation.places }}</p>
+  <p><strong>Statut :</strong> {{ reservation.statut }}</p>
+  <p><strong>Total :</strong> {{ reservation.places * reservation.prix }} Ar</p>
+  <p class="muted">Créée le {{ reservation.created_at }}</p>
+</div>
+{% if canEdit %}<a href="{{ base_url }}reservations/{{ reservation.id }}/edit" class="btn">Modifier</a>{% endif %}
+{% if canCancel %}
+  <form method="post" action="{{ base_url }}reservations/{{ reservation.id }}/delete" style="display:inline"
+        data-confirm="Annuler cette réservation ?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="danger">Annuler</button>
+  </form>
+{% endif %}
+<a href="{{ base_url }}reservations" class="btn">Retour</a>
+{% endblock %}

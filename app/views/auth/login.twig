@@ -1,0 +1,14 @@
+{% extends "layout.twig" %}
+{% block title %}Connexion — Tax-e{% endblock %}
+{% block body %}
+<h1>Connexion</h1>
+{% if flash %}<div class="alert alert-success">{{ flash }}</div>{% endif %}
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<form method="post" action="{{ base_url }}login">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <p><label>E-mail<br><input type="email" name="email" value="{{ email }}" required></label></p>
+  <p><label>Mot de passe<br><input type="password" name="password" required></label></p>
+  <button type="submit">Se connecter</button>
+</form>
+<p class="muted">Pas de compte ? <a href="{{ base_url }}register">S'inscrire</a></p>
+{% endblock %}

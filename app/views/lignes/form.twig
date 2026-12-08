@@ -1,0 +1,17 @@
+{% extends "layout.twig" %}
+{% block title %}{{ ligne.id is defined ? 'Modifier' : 'Ajouter' }} une ligne — Tax-e{% endblock %}
+{% block body %}
+<h1>{{ ligne.id is defined ? 'Modifier une ligne' : 'Ajouter une ligne' }}</h1>
+<form method="post" action="{{ ligne.id is defined ? base_url ~ 'lignes/' ~ ligne.id : base_url ~ 'lignes' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <p><label>Départ<br><input type="text" name="depart" value="{{ ligne.depart ?? '' }}" required></label>
+    {% if errors.depart %}<span class="error">{{ errors.depart }}</span>{% endif %}</p>
+  <p><label>Arrivée<br><input type="text" name="arrivee" value="{{ ligne.arrivee ?? '' }}" required></label>
+    {% if errors.arrivee %}<span class="error">{{ errors.arrivee }}</span>{% endif %}</p>
+  <p><label>Prix (Ar)<br><input type="text" name="prix" value="{{ ligne.prix ?? '' }}" required></label>
+    {% if errors.prix %}<span class="error">{{ errors.prix }}</span>{% endif %}</p>
+  <p><label>Durée (min)<br><input type="text" name="duree_min" value="{{ ligne.duree_min ?? '' }}"></label></p>
+  <button type="submit">Enregistrer</button>
+  <a href="{{ base_url }}lignes" class="btn">Annuler</a>
+</form>
+{% endblock %}

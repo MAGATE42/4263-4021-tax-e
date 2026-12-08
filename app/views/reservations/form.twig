@@ -1,0 +1,34 @@
+{% extends "layout.twig" %}
+{% block title %}{{ reservation.id is defined ? 'Modifier' : 'Nouvelle' }} réservation — Tax-e{% endblock %}
+{% block body %}
+<h1>{{ reservation.id is defined ? 'Modifier la réservation' : 'Nouvelle réservation' }}</h1>
+<form method="post" action="{{ reservation.id is defined ? base_url ~ 'reservations/' ~ reservation.id : base_url ~ 'reservations' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <p><label>Client<br>
+    <select name="client_id" required>
+      <option value="">— choisir —</option>
+      {% for c in clients %}
+        <option value="{{ c.id }}" {{ reservation.client_id == c.id ? 'selected' }}>{{ c.nom }} ({{ c.telephone }})</option>
+      {% endfor %}
+    </select></label>
+    {% if errors.client_id %}<span class="error">{{ errors.client_id }}</span>{% endif %}</p>
+  <p><label>Ligne<br>
+    <select name="ligne_id" required>
+      <option value="">— choisir —</option>
+      {% for l in lignes %}
+        <option value="{{ l.id }}" {{ reservation.ligne_id == l.id ? 'selected' }}>{{ l.depart }} → {{ l.arrivee }} ({{ l.prix }} Ar)</option>
+      {% endfor %}
+    </select></label>
+    {% if errors.ligne_id %}<span class="error">{{ errors.ligne_id }}</span>{% endif %}</p>
+  <p><label>Places<br><input type="number" name="places" min="1" value="{{ reservation.places ?? 1 }}" required></label>
+    {% if errors.places %}<span class="error">{{ errors.places }}</span>{% endif %}</p>
+  <p><label>Statut<br>
+    <select name="statut">
+      {% for s in role in ['gestionnaire', 'administrateur'] ? ['en_attente','confirmee','annulee'] : ['en_attente','confirmee'] %}
+        <option value="{{ s }}" {{ reservation.statut == s ? 'selected' }}>{{ s }}</option>
+      {% endfor %}
+    </select></label></p>
+  <button type="submit">Enregistrer</button>
+  <a href="{{ base_url }}reservations" class="btn">Annuler</a>
+</form>
+{% endblock %}

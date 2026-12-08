@@ -29,7 +29,7 @@ return [
         'dbname' => '',
         'user' => '',
         'password' => '',
-        'file_path' => __DIR__ . '/../../database.sqlite',
+        'file_path' => 'bd/taxe.sqlite',
         'charset' => 'utf8mb4',
     ],
     'session' => [
