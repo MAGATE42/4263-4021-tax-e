@@ -64,6 +64,10 @@ final class DatabaseFactory
                 throw new InvalidArgumentException('database.file_path is required for sqlite');
             }
 
+            if ($path !== ':memory:' && strpos($path, 'file:') !== 0 && !self::isAbsolutePath($path)) {
+                $path = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . $path;
+            }
+
             $dir = dirname($path);
             if (!is_dir($dir)) {
                 mkdir($dir, 0775, true);
@@ -81,5 +85,15 @@ final class DatabaseFactory
         }
 
         throw new InvalidArgumentException('Unsupported database driver: ' . $driver);
+    }
+
+    private static function isAbsolutePath(string $path): bool
+    {
+        if ($path[0] === DIRECTORY_SEPARATOR) {
+            return true;
+        }
+
+        return DIRECTORY_SEPARATOR === '\\'
+            && preg_match('/^[A-Za-z]:[\\\\\/]/', $path) === 1;
     }
 }

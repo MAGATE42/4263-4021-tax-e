@@ -14,3 +14,6 @@
 /phpunit.xml
 /coverage/
 /clover.xml
+/structure.txt
+/overview.md
+/database/taxe.sqlite
