@@ -1,0 +1,55 @@
+{% extends "layout.twig" %}
+
+{% block title %}Clients — Tax-e{% endblock %}
+
+{% block body %}
+<h1>Clients</h1>
+
+{% if flash %}
+  <div class="alert alert-success">{{ flash }}</div>
+{% endif %}
+
+<form method="get" action="{{ base_url }}clients" style="margin-bottom:1rem">
+  <input type="text" name="q" value="{{ search }}" placeholder="Rechercher un client...">
+  <button type="submit">Rechercher</button>
+  <a href="{{ base_url }}clients/new" class="btn">+ Ajouter un client</a>
+</form>
+
+{% if clients is empty %}
+  <div class="card">
+    <p class="muted">Aucun client pour le moment.</p>
+  </div>
+{% else %}
+  <table>
+    <thead>
+      <tr><th>Nom</th><th>Téléphone</th><th>E-mail</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for client in clients %}
+      <tr>
+        <td><a href="{{ base_url }}clients/{{ client.id }}">{{ client.nom }}</a></td>
+        <td>{{ client.telephone }}</td>
+        <td>{{ client.email ?: '—' }}</td>
+        <td>
+          <a href="{{ base_url }}clients/{{ client.id }}/edit">Modifier</a>
+          <form method="post" action="{{ base_url }}clients/{{ client.id }}/delete"
+                style="display:inline" onsubmit="return confirm('Supprimer ce client ?');">
+            <button type="submit" class="danger">Supprimer</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p class="muted">{{ total }} client(s) — page {{ page }} / {{ pages }}</p>
+  <div class="pagination">
+    {% if page > 1 %}
+      <a href="{{ base_url }}clients?page={{ page - 1 }}&q={{ search }}">« Précédent</a>
+    {% endif %}
+    {% if page < pages %}
+      <a href="{{ base_url }}clients?page={{ page + 1 }}&q={{ search }}">Suivant »</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}FlightPHP Skeleton{% endblock %}</title>
+    <title>{% block title %}Tax-e{% endblock %}</title>
     <style nonce="{{ csp_nonce }}">
         :root {
             --bg: #0f1419;
@@ -12,6 +12,8 @@
             --muted: #8b9bb4;
             --accent: #3d8bfd;
             --border: #2a3548;
+            --danger: #e5484d;
+            --success: #30a46c;
         }
         * { box-sizing: border-box; }
         body {
@@ -31,10 +33,12 @@
             gap: 1.5rem;
             align-items: center;
             background: var(--panel);
+            flex-wrap: wrap;
         }
         header .brand { font-weight: 700; letter-spacing: 0.02em; }
-        header nav { display: flex; gap: 1rem; font-size: 0.95rem; }
-        main { max-width: 720px; margin: 2rem auto; padding: 0 1.5rem; }
+        header nav { display: flex; gap: 1rem; font-size: 0.95rem; flex-wrap: wrap; }
+        header .user { margin-left: auto; font-size: 0.9rem; color: var(--muted); }
+        main { max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }
         .card {
             background: var(--panel);
             border: 1px solid var(--border);
@@ -44,26 +48,54 @@
         }
         h1 { margin-top: 0; font-size: 1.75rem; }
         .muted { color: var(--muted); font-size: 0.9rem; }
-        ul.posts { list-style: none; padding: 0; margin: 0; }
-        ul.posts li { padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
-        ul.posts li:last-child { border-bottom: none; }
-        code {
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        th, td { padding: 0.6rem 0.5rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+        input[type="text"], input[type="email"], input[type="password"], select {
             background: #0b1018;
-            padding: 0.15rem 0.4rem;
-            border-radius: 4px;
-            font-size: 0.9em;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.5rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
         }
+        button, .btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        button:hover, .btn:hover { opacity: 0.9; text-decoration: none; }
+        button.danger { background: var(--danger); }
+        .alert { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+        .alert-success { background: rgba(48,163,108,0.15); color: var(--success); border: 1px solid var(--success); }
+        .alert-error { background: rgba(229,72,77,0.15); color: var(--danger); border: 1px solid var(--danger); }
+        .error { color: var(--danger); font-size: 0.85rem; }
+        .pagination { margin-top: 1rem; display: flex; gap: 1rem; }
+        code { background: #0b1018; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
     </style>
     {% block head %}{% endblock %}
 </head>
 <body>
     <header>
-        <div class="brand">FlightPHP</div>
+        <div class="brand">Tax-e</div>
         <nav>
-            <a href="{{ base_url }}">Home</a>
-            <a href="{{ base_url }}posts">Posts</a>
-            <a href="{{ base_url }}api/posts">API</a>
+            <a href="{{ base_url }}dashboard">Tableau de bord</a>
+            <a href="{{ base_url }}clients">Clients</a>
+            <a href="{{ base_url }}lignes">Lignes</a>
+            <a href="{{ base_url }}reservations">Réservations</a>
         </nav>
+        <div class="user">
+            {% if session_user is defined and session_user %}
+                {{ session_user.email }} ({{ session_user.role }})
+                — <a href="{{ base_url }}logout">Déconnexion</a>
+            {% else %}
+                <a href="{{ base_url }}login">Connexion</a>
+            {% endif %}
+        </div>
     </header>
     <main>
         {% block body %}{% endblock %}
