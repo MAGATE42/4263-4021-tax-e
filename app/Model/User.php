@@ -12,7 +12,7 @@ class User
     public function findByEmail(string $email): ?Collection
     {
         $row = $this->db->fetchRow('SELECT * FROM user WHERE email = ? AND deleted_at IS NULL', [$email]);
-        return $row ?: null;
+        return $row === null || count($row) === 0 ? null : $row;
     }
 
     public function emailExists(string $email): bool
@@ -23,7 +23,7 @@ class User
     public function find(int $id): ?Collection
     {
         $row = $this->db->fetchRow('SELECT * FROM user WHERE id = ? AND deleted_at IS NULL', [$id]);
-        return $row ?: null;
+        return $row === null || count($row) === 0 ? null : $row;
     }
 
     public function emailInUse(string $email, int $exceptId): bool

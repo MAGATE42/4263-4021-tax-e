@@ -75,7 +75,7 @@ class AdminUserControllerTest extends TestCase
             ->method('render')
             ->with('errors/403', ['message' => 'Vous ne pouvez pas modifier votre propre rôle.']);
 
-        (new AdminUserController($app, $users, $session))->updateRole(1);
+        (new AdminUserController($app, $users, $session))->updateRole('1');
     }
 
     private function createSession(): Session

@@ -65,9 +65,11 @@ class ReservationController
         $this->session->delete('flash');
     }
 
-    public function show(int $id): void
+    /** @param int|string $id */
+    public function show($id): void
     {
         $this->requireLogin();
+        $id = (int) $id;
         $r = $this->reservations->find($id);
         if ($r === null) {
             $this->app->response()->status(404);
@@ -116,9 +118,11 @@ class ReservationController
         $this->app->redirect('/reservations');
     }
 
-    public function edit(int $id): void
+    /** @param int|string $id */
+    public function edit($id): void
     {
         $this->requireLogin();
+        $id = (int) $id;
         $r = $this->reservations->find($id);
         if ($r === null) {
             $this->app->response()->status(404);
@@ -135,9 +139,11 @@ class ReservationController
         ]);
     }
 
-    public function update(int $id): void
+    /** @param int|string $id */
+    public function update($id): void
     {
         $this->requireLogin();
+        $id = (int) $id;
         $reservation = $this->reservations->find($id);
         if ($reservation === null) {
             $this->app->response()->status(404);
@@ -173,9 +179,11 @@ class ReservationController
         $this->app->redirect('/reservations');
     }
 
-    public function delete(int $id): void
+    /** @param int|string $id */
+    public function delete($id): void
     {
         $this->requireLogin();
+        $id = (int) $id;
         if (!$this->isGestionnaire()) {
             $this->app->response()->status(403);
             $this->app->render('errors/403', ['message' => 'Seul un gestionnaire peut annuler une réservation.']);

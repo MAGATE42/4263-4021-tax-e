@@ -40,7 +40,10 @@ class Client
     public function find(int $id): ?array
     {
         $row = $this->db->fetchRow('SELECT * FROM client WHERE id = ?', [$id]);
-        return $row === null ? null : $row->getData();
+        if ($row === null || count($row) === 0) {
+            return null;
+        }
+        return $row->getData();
     }
 
     /** @param array{nom:string,telephone:string,email:string} $data */

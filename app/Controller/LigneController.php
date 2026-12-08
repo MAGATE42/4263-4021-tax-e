@@ -79,9 +79,11 @@ class LigneController
         $this->app->redirect('/lignes');
     }
 
-    public function edit(int $id): void
+    /** @param int|string $id */
+    public function edit($id): void
     {
         $this->requireLogin(); $this->requireGestionnaire();
+        $id = (int) $id;
         $l = $this->lignes->find($id);
         if ($l === null) {
             $this->app->response()->status(404);
@@ -91,9 +93,11 @@ class LigneController
         $this->app->render('lignes/form', ['ligne' => $l, 'errors' => []]);
     }
 
-    public function update(int $id): void
+    /** @param int|string $id */
+    public function update($id): void
     {
         $this->requireLogin(); $this->requireGestionnaire();
+        $id = (int) $id;
         if ($this->lignes->find($id) === null) {
             $this->app->response()->status(404);
             $this->app->render('errors/404', ['message' => 'Ligne introuvable']);
@@ -116,9 +120,11 @@ class LigneController
         $this->app->redirect('/lignes');
     }
 
-    public function delete(int $id): void
+    /** @param int|string $id */
+    public function delete($id): void
     {
         $this->requireLogin(); $this->requireGestionnaire();
+        $id = (int) $id;
         if ($this->lignes->find($id) === null) {
             $this->app->response()->status(404);
             $this->app->render('errors/404', ['message' => 'Ligne introuvable']);

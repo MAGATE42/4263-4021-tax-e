@@ -31,7 +31,10 @@ class Reservation
              JOIN ligne l ON l.id = r.ligne_id
              WHERE r.id = ?', [$id]
         );
-        return $row === null ? null : $row->getData();
+        if ($row === null || count($row) === 0) {
+            return null;
+        }
+        return $row->getData();
     }
 
     /** @param array{client_id:string,ligne_id:string,places:string,statut:string} $d */

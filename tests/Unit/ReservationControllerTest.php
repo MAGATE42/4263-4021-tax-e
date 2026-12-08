@@ -75,7 +75,7 @@ class ReservationControllerTest extends TestCase
             ['message' => 'Vous ne pouvez modifier que vos réservations.']
         );
 
-        $this->controller($app, $session)->edit($this->reservationId);
+        $this->controller($app, $session)->edit((string) $this->reservationId);
     }
 
     public function testAgentCannotCancelAReservation(): void
@@ -89,7 +89,7 @@ class ReservationControllerTest extends TestCase
             ['message' => 'Seul un gestionnaire peut annuler une réservation.']
         );
 
-        $this->controller($app, $session)->delete($this->reservationId);
+        $this->controller($app, $session)->delete((string) $this->reservationId);
 
         $reservation = $this->reservations()->find($this->reservationId);
         self::assertNotNull($reservation);
@@ -108,11 +108,48 @@ class ReservationControllerTest extends TestCase
         $app = $this->createApp();
         $app->expects($this->once())->method('redirect')->with('/reservations');
 
-        $this->controller($app, $session)->delete($this->reservationId);
+        $this->controller($app, $session)->delete((string) $this->reservationId);
 
         $reservation = $this->reservations()->find($this->reservationId);
         self::assertNotNull($reservation);
         self::assertSame('annulee', $reservation['statut']);
+    }
+
+    public function testManagerCanUpdateReservationUsingStringRouteId(): void
+    {
+        $db = $this->database();
+        $db->runQuery(
+            "INSERT INTO user (email, password_hash, role) VALUES (?, ?, 'gestionnaire')",
+            ['manager-update@example.mg', password_hash('password123', PASSWORD_DEFAULT)]
+        );
+        $managerId = (int) $db->lastInsertId();
+        $session = $this->sessionFor($managerId, 'gestionnaire');
+
+        $request = new \flight\net\Request([
+            'method' => 'POST',
+            'url' => '/reservations/' . $this->reservationId,
+            'base' => '/',
+            'query' => new \flight\util\Collection([]),
+            'data' => new \flight\util\Collection([
+                'client_id' => '1',
+                'ligne_id' => '1',
+                'places' => '4',
+                'statut' => 'confirmee',
+            ]),
+            'cookies' => new \flight\util\Collection([]),
+            'files' => new \flight\util\Collection([]),
+            'type' => 'application/x-www-form-urlencoded',
+        ]);
+        $app = $this->createApp();
+        $app->method('request')->willReturn($request);
+        $app->expects($this->once())->method('redirect')->with('/reservations');
+
+        $this->controller($app, $session)->update((string) $this->reservationId);
+
+        $reservation = $this->reservations()->find($this->reservationId);
+        self::assertNotNull($reservation);
+        self::assertSame(4, (int) $reservation['places']);
+        self::assertSame('confirmee', $reservation['statut']);
     }
 
     private function controller(Engine $app, Session $session): ReservationController
@@ -154,7 +191,7 @@ class ReservationControllerTest extends TestCase
         $app = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['get'])
-            ->addMethods(['render', 'redirect', 'response'])
+            ->addMethods(['render', 'redirect', 'response', 'request'])
             ->getMock();
         $app->method('response')->willReturn($response ?? $this->createMock(Response::class));
         return $app;

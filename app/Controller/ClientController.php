@@ -55,9 +55,11 @@ class ClientController
         $this->session->delete('flash');
     }
 
-    public function show(int $id): void
+    /** @param int|string $id */
+    public function show($id): void
     {
         $this->requireLogin();
+        $id = (int) $id;
         $client = $this->clients->find($id);
         if ($client === null) {
             $this->app->response()->status(404);
@@ -91,9 +93,11 @@ class ClientController
         $this->app->redirect('/clients');
     }
 
-    public function edit(int $id): void
+    /** @param int|string $id */
+    public function edit($id): void
     {
         $this->requireLogin();
+        $id = (int) $id;
         $client = $this->clients->find($id);
         if ($client === null) {
             $this->app->response()->status(404);
@@ -103,9 +107,11 @@ class ClientController
         $this->app->render('clients/form', ['client' => $client, 'errors' => []]);
     }
 
-    public function update(int $id): void
+    /** @param int|string $id */
+    public function update($id): void
     {
         $this->requireLogin();
+        $id = (int) $id;
         if ($this->clients->find($id) === null) {
             $this->app->response()->status(404);
             $this->app->render('errors/404', ['message' => 'Client introuvable']);
@@ -127,9 +133,11 @@ class ClientController
         $this->app->redirect('/clients');
     }
 
-    public function delete(int $id): void
+    /** @param int|string $id */
+    public function delete($id): void
     {
         $this->requireLogin();
+        $id = (int) $id;
         if ($this->clients->hasReservations($id)) {
             $this->session->set('flash', 'Impossible : ce client a des réservations.');
             $this->app->redirect('/clients');

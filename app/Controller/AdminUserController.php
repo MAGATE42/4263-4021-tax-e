@@ -50,9 +50,11 @@ class AdminUserController
         $this->session->delete('error');
     }
 
-    public function updateRole(int $id): void
+    /** @param int|string $id */
+    public function updateRole($id): void
     {
         if (!$this->requireAdmin()) return;
+        $id = (int) $id;
         if ($id === (int) $this->session->get('user_id')) {
             $this->app->response()->status(403);
             $this->app->render('errors/403', ['message' => 'Vous ne pouvez pas modifier votre propre rôle.']);
@@ -90,9 +92,11 @@ class AdminUserController
         $this->session->delete('error');
     }
 
-    public function moveToTrash(int $id): void
+    /** @param int|string $id */
+    public function moveToTrash($id): void
     {
         if (!$this->requireAdmin()) return;
+        $id = (int) $id;
         if ($id === (int) $this->session->get('user_id')) {
             $this->app->response()->status(403);
             $this->app->render('errors/403', ['message' => 'Vous ne pouvez pas supprimer votre propre compte.']);
@@ -114,17 +118,21 @@ class AdminUserController
         $this->app->redirect('/admin/utilisateurs');
     }
 
-    public function restore(int $id): void
+    /** @param int|string $id */
+    public function restore($id): void
     {
         if (!$this->requireAdmin()) return;
+        $id = (int) $id;
         $this->users->restore($id);
         $this->session->set('flash', 'Utilisateur restauré.');
         $this->app->redirect('/admin/corbeille');
     }
 
-    public function forceDelete(int $id): void
+    /** @param int|string $id */
+    public function forceDelete($id): void
     {
         if (!$this->requireAdmin()) return;
+        $id = (int) $id;
         $this->users->forceDelete($id);
         $this->session->set('flash', 'Utilisateur supprimé définitivement.');
         $this->app->redirect('/admin/corbeille');
