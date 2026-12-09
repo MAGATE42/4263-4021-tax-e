@@ -1,0 +1,13 @@
+<section class="hero">
+  <div><strong>TAXI-BROUSSE À MADAGASCAR</strong>
+    <{{ auth|default(false) ? 'h2' : 'h1' }}>Vos trajets,<br>mieux organisés.</{{ auth|default(false) ? 'h2' : 'h1' }}>
+    {% if auth|default(false) %}
+      <p>Clients, lignes et réservations<br>dans le même espace.</p>
+    {% else %}
+      <p>Gérez vos lignes, vos clients et vos réservations<br>depuis un seul espace.</p>
+      {% if session_user %}<a class="btn" href="{{ base_url }}dashboard">Tableau de bord</a>
+      {% else %}<a class="btn" href="{{ base_url }}register">Créer un compte</a> <a class="btn secondary" href="{{ base_url }}login">Se connecter</a>{% endif %}
+    {% endif %}
+  </div>
+  <img src="{{ base_url }}assets/{{ auth|default(false) ? 'trajet-auth' : 'trajets' }}.png" alt="">
+</section>

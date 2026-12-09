@@ -1,12 +1,11 @@
 {% extends 'layout.twig' %}
-
 {% block title %}Tax-e — Transport interurbain{% endblock %}
-
 {% block body %}
-<div class="card">
-    <p class="muted">Transport interurbain</p>
-    <h1>Tax-e, gestion des trajets et réservations</h1>
-    <p>Centralisez les clients, les lignes et les réservations de votre agence.</p>
-    <p><a href="{{ base_url }}login" class="btn">Accéder à l’application</a></p>
+{% include '_hero.twig' %}
+<h2>Lignes populaires</h2>
+<div class="routes">
+{% for city,details in {'Toamasina':['45 000','7'], 'Antsirabe':['20 000','3'], 'Mahajanga':['65 000','10']} %}
+  <article class="card"><small>ANTANANARIVO</small><h3>→ {{ city }}</h3><strong>{{ details[0] }} Ar</strong><span class="duration">{{ details[1] }} h</span></article>
+{% endfor %}
 </div>
 {% endblock %}

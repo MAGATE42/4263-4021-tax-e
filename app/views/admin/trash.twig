@@ -1,4 +1,5 @@
 {% extends "layout.twig" %}
+{% set section = 'admin/corbeille' %}
 {% block title %}Corbeille — Tax-e{% endblock %}
 {% block body %}
 <h1>Corbeille des utilisateurs</h1>
@@ -17,11 +18,11 @@
           <td>{{ user.role }}</td>
           <td>{{ user.deleted_at }}</td>
           <td>
-            <form method="post" action="{{ base_url }}admin/corbeille/{{ user.id }}/restore" style="display:inline">
+            <form method="post" action="{{ base_url }}admin/corbeille/{{ user.id }}/restore">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <button type="submit">Restaurer</button>
             </form>
-            <form method="post" action="{{ base_url }}admin/corbeille/{{ user.id }}/delete" style="display:inline"
+            <form method="post" action="{{ base_url }}admin/corbeille/{{ user.id }}/delete"
                   data-confirm="Supprimer définitivement cet utilisateur ?">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <button type="submit" class="danger">Supprimer définitivement</button>

@@ -35,6 +35,9 @@ class DashboardController
             'nbReservations' => $this->reservations->total(),
             'ca' => $this->reservations->chiffreAffaires(),
             'nbClients' => $this->clients->count(),
+            'popularRoute' => $this->reservations->popularRoute(),
+            'recent' => $this->reservations->recent(),
+            'week' => $this->reservations->lastWeek(),
         ]);
     }
 }

@@ -1,17 +1,18 @@
 {% extends "layout.twig" %}
+{% set section = 'reservations' %}
 {% block title %}Réservations — Tax-e{% endblock %}
 {% block body %}
-<h1>Réservations</h1>
+<div class="page-head"><h1>Réservations</h1><a href="{{ base_url }}reservations/new" class="btn">Nouvelle réservation</a></div>
 {% if flash %}<div class="alert alert-success">{{ flash }}</div>{% endif %}
-<form method="get" action="{{ base_url }}reservations" style="margin-bottom:1rem">
-  <select name="statut">
+<form method="get" action="{{ base_url }}reservations">
+  <select aria-label="Statut" name="statut">
     <option value="">Tous</option>
     <option value="en_attente" {{ statut == 'en_attente' ? 'selected' }}>En attente</option>
     <option value="confirmee" {{ statut == 'confirmee' ? 'selected' }}>Confirmée</option>
     <option value="annulee" {{ statut == 'annulee' ? 'selected' }}>Annulée</option>
   </select>
   <button type="submit">Filtrer</button>
-  <a href="{{ base_url }}reservations/new" class="btn">+ Nouvelle réservation</a>
+  
 </form>
 {% if reservations is empty %}
   <div class="card"><p class="muted">Aucune réservation.</p></div>
@@ -31,7 +32,7 @@
           <a href="{{ base_url }}reservations/{{ r.id }}/edit">Modifier</a>
         {% endif %}
         {% if role in ['gestionnaire', 'administrateur'] and r.statut != 'annulee' %}
-          <form method="post" action="{{ base_url }}reservations/{{ r.id }}/delete" style="display:inline"
+          <form method="post" action="{{ base_url }}reservations/{{ r.id }}/delete"
                 data-confirm="Annuler cette réservation ?">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button type="submit" class="danger">Annuler</button>

@@ -1,11 +1,10 @@
 {% extends "layout.twig" %}
+{% set section = 'lignes' %}
 {% block title %}Lignes — Tax-e{% endblock %}
 {% block body %}
-<h1>Lignes</h1>
+<div class="page-head"><h1>Lignes</h1>{% if role in ['gestionnaire','administrateur'] %}<a href="{{ base_url }}lignes/new" class="btn">Ajouter une ligne</a>{% endif %}</div>
 {% if flash %}<div class="alert alert-success">{{ flash }}</div>{% endif %}
-{% if role in ['gestionnaire','administrateur'] %}
-  <a href="{{ base_url }}lignes/new" class="btn">+ Ajouter une ligne</a>
-{% endif %}
+
 {% if lignes is empty %}
   <div class="card"><p class="muted">Aucune ligne.</p></div>
 {% else %}
@@ -19,7 +18,7 @@
       <td>
         {% if role in ['gestionnaire','administrateur'] %}
         <a href="{{ base_url }}lignes/{{ l.id }}/edit">Modifier</a>
-        <form method="post" action="{{ base_url }}lignes/{{ l.id }}/delete" style="display:inline"
+        <form method="post" action="{{ base_url }}lignes/{{ l.id }}/delete"
               data-confirm="Supprimer cette ligne ?">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <button type="submit" class="danger">Supprimer</button>

@@ -1,12 +1,13 @@
 {% extends "layout.twig" %}
+{% set section = 'profil' %}
 {% block title %}Profil — Tax-e{% endblock %}
 {% block body %}
-<h1>Mon profil</h1>
+<h1>Profil</h1>
 {% if flash %}<div class="alert alert-success">{{ flash }}</div>{% endif %}
 {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
 
-<div class="card">
-  <h2>Informations</h2>
+<div class="profile"><div class="card">
+  <h2>Informations personnelles</h2>
   <form method="post" action="{{ base_url }}profil/infos">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <p><label>E-mail<br><input type="email" name="email" value="{{ user.email }}" required></label></p>
@@ -22,5 +23,6 @@
     <p><label>Nouveau<br><input type="password" name="new" required></label></p>
     <button type="submit">Changer</button>
   </form>
+</div>
 </div>
 {% endblock %}

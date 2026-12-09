@@ -1,4 +1,5 @@
 {% extends "layout.twig" %}
+{% set section = 'admin/utilisateurs' %}
 {% block title %}Utilisateurs — Tax-e{% endblock %}
 {% block body %}
 <h1>Gestion des utilisateurs</h1>
@@ -13,7 +14,7 @@
       <td>{{ u.email }}</td>
       <td>{{ u.role }}</td>
       <td>
-        <form method="post" action="{{ base_url }}admin/utilisateurs/{{ u.id }}/role" style="display:inline">
+        <form method="post" action="{{ base_url }}admin/utilisateurs/{{ u.id }}/role">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <select name="role" {{ u.id == currentId ? 'disabled' }}>
             {% for r in ['utilisateur','gestionnaire','administrateur'] %}
@@ -23,7 +24,7 @@
           <button type="submit" {{ u.id == currentId ? 'disabled' }}>Changer</button>
         </form>
         {% if u.id != currentId %}
-          <form method="post" action="{{ base_url }}admin/utilisateurs/{{ u.id }}/delete" style="display:inline"
+          <form method="post" action="{{ base_url }}admin/utilisateurs/{{ u.id }}/delete"
                 data-confirm="Déplacer cet utilisateur dans la corbeille ?">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button type="submit" class="danger">Mettre à la corbeille</button>

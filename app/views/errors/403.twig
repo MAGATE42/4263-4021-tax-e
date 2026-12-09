@@ -1,7 +1,8 @@
 {% extends "layout.twig" %}
 {% block title %}403 — Accès refusé{% endblock %}
 {% block body %}
-<h1>403 — Accès refusé</h1>
-<div class="card"><p>{{ message ?? "Vous n'avez pas les droits pour cette page." }}</p></div>
+<section class="card error-page"><h1>403 — Accès refusé</h1>
+<div><p>{{ message ?? "Vous n'avez pas les droits pour cette page." }}</p></div>
 <a href="{{ base_url }}dashboard" class="btn">Retour au tableau de bord</a>
+</section>
 {% endblock %}

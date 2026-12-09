@@ -1,11 +1,30 @@
 {% extends "layout.twig" %}
+{% set section = 'dashboard' %}
 {% block title %}Tableau de bord — Tax-e{% endblock %}
 {% block body %}
-<h1>Tableau de bord</h1>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem">
+<div class="page-head"><h1>Tableau de bord</h1><a class="btn" href="{{ base_url }}reservations/new">Nouvelle réservation</a></div>
+<div class="metrics">
   <div class="card"><p class="muted">Réservations</p><h2>{{ nbReservations }}</h2></div>
   <div class="card"><p class="muted">Chiffre d'affaires</p><h2>{{ ca }} Ar</h2></div>
   <div class="card"><p class="muted">Clients</p><h2>{{ nbClients }}</h2></div>
+  <div class="card"><p class="muted">Ligne la plus demandée</p><h2>{{ popularRoute ?: '—' }}</h2></div>
 </div>
-<p class="muted">Graphique à ajouter (Chart.js) — niveau 2.</p>
+{% if recent %}
+<section class="card chart">
+  <h2>Réservations par jour</h2>
+  {% set peak = 1 %}
+  {% for day in week %}{% set peak = max(peak, day.quantity) %}{% endfor %}
+  <style nonce="{{ csp_nonce }}">
+    {% for day in week %}.day-{{ loop.index }} { height: {{ 100 * day.quantity / peak }}%; }{% endfor %}
+  </style>
+  <div class="bars">
+    {% for day in week %}
+    <div><div class="track"><span class="day-{{ loop.index }}">{{ day.quantity }}</span></div><small>{{ day.day|date('d/m') }}</small></div>
+    {% endfor %}
+  </div>
+</section>
+<h2>Dernières réservations</h2>
+<table><thead><tr><th>Référence</th><th>Client</th><th>Ligne</th><th>Places</th><th>Statut</th></tr></thead>
+<tbody>{% for row in recent %}<tr><td><a href="{{ base_url }}reservations/{{ row.id }}">#{{ row.id }}</a></td><td>{{ row.nom }}</td><td>{{ row.depart }} → {{ row.arrivee }}</td><td>{{ row.places }}</td><td>{{ row.statut|replace({'en_attente':'En attente','confirmee':'Confirmée','annulee':'Annulée'}) }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<section class="card error-page"><h2>Aucune réservation</h2><a href="{{ base_url }}reservations/new" class="btn">Créer une réservation</a></section>{% endif %}
 {% endblock %}

@@ -1,18 +1,19 @@
 {% extends "layout.twig" %}
 
+{% set section = 'clients' %}
 {% block title %}Clients — Tax-e{% endblock %}
 
 {% block body %}
-<h1>Clients</h1>
+<div class="page-head"><h1>Clients</h1><a href="{{ base_url }}clients/new" class="btn">Ajouter un client</a></div>
 
 {% if flash %}
   <div class="alert alert-success">{{ flash }}</div>
 {% endif %}
 
-<form method="get" action="{{ base_url }}clients" style="margin-bottom:1rem">
-  <input type="text" name="q" value="{{ search }}" placeholder="Rechercher un client...">
+<form method="get" action="{{ base_url }}clients">
+  <input type="text" name="q" value="{{ search }}" aria-label="Rechercher par nom ou téléphone" placeholder="Nom ou téléphone">
   <button type="submit">Rechercher</button>
-  <a href="{{ base_url }}clients/new" class="btn">+ Ajouter un client</a>
+  
 </form>
 
 {% if clients is empty %}
@@ -33,7 +34,7 @@
         <td>
           <a href="{{ base_url }}clients/{{ client.id }}/edit">Modifier</a>
           <form method="post" action="{{ base_url }}clients/{{ client.id }}/delete"
-                style="display:inline" data-confirm="Supprimer ce client ?">
+                data-confirm="Supprimer ce client ?">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button type="submit" class="danger">Supprimer</button>
           </form>

@@ -61,6 +61,37 @@ class Reservation
         $this->db->runQuery("UPDATE reservation SET statut = 'annulee' WHERE id = ?", [$id]);
     }
 
+    public function recent(): array
+    {
+        return $this->db->fetchAll(
+            'SELECT r.id, c.nom, l.depart, l.arrivee, r.places, r.statut
+             FROM reservation r JOIN client c ON c.id = r.client_id
+             JOIN ligne l ON l.id = r.ligne_id ORDER BY r.created_at DESC, r.id DESC LIMIT 5'
+        );
+    }
+
+    public function popularRoute(): ?string
+    {
+        $route = $this->db->fetchField(
+            "SELECT l.depart || ' → ' || l.arrivee FROM reservation r
+             JOIN ligne l ON l.id = r.ligne_id WHERE r.statut != 'annulee'
+             GROUP BY l.id ORDER BY COUNT(*) DESC, l.id LIMIT 1"
+        );
+        return $route ? (string) $route : null;
+    }
+
+    public function lastWeek(): array
+    {
+        return $this->db->fetchAll(
+            "WITH RECURSIVE days(day) AS (
+                SELECT date('now', '-6 days') UNION ALL
+                SELECT date(day, '+1 day') FROM days WHERE day < date('now')
+             )
+             SELECT day, COUNT(r.id) AS quantity FROM days
+             LEFT JOIN reservation r ON date(r.created_at) = day GROUP BY day ORDER BY day"
+        );
+    }
+
     public function total(): int
     {
         return (int) $this->db->fetchField('SELECT COUNT(*) FROM reservation');

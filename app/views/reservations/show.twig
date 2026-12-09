@@ -1,4 +1,5 @@
 {% extends "layout.twig" %}
+{% set section = 'reservations' %}
 {% block title %}Réservation #{{ reservation.id }} — Tax-e{% endblock %}
 {% block body %}
 <h1>Réservation #{{ reservation.id }}</h1>
@@ -12,7 +13,7 @@
 </div>
 {% if canEdit %}<a href="{{ base_url }}reservations/{{ reservation.id }}/edit" class="btn">Modifier</a>{% endif %}
 {% if canCancel %}
-  <form method="post" action="{{ base_url }}reservations/{{ reservation.id }}/delete" style="display:inline"
+  <form method="post" action="{{ base_url }}reservations/{{ reservation.id }}/delete"
         data-confirm="Annuler cette réservation ?">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <button type="submit" class="danger">Annuler</button>
